@@ -1,60 +1,116 @@
 cabal-version:      3.0
 name:               graphos-types
-version:            0.1.0.0
-synopsis:           Core data types for Graphos
-description:        Self-contained, dependency-light core types shared across Graphos services.
+version:            0.2.0.0
+synopsis:           Core graph types and graph algebra shared by Graphos and its satellite libraries
+description:
+  Node, Edge, Relation, Confidence, CommunityId and the other graph types
+  of the Graphos knowledge-graph builder, with their Aeson codecs and the
+  graph.json / JGF document contracts, plus the in-memory Graph value and
+  its algebra (construction, queries, analysis, indexes, mutations, diffs).
+  Extracted from the Graphos repository so other tools can share its types.
+homepage:           https://github.com/jeremiepas/graphos-types
+bug-reports:        https://github.com/jeremiepas/graphos-types/issues
 license:            MIT
 license-file:       LICENSE
-author:             Graphos maintainers
-maintainer:         dev@example.com
+author:             jeremie de pas
+maintainer:         jeremiedepas@gmail.com
+copyright:          2026 jeremie de pas
+category:           Data, Graphs
 build-type:         Simple
-category:           data
-extra-source-files: README.md
-tested-with:        ghc ==9.10.3
+tested-with:        GHC == 9.10.3
+extra-doc-files:    README.md
+                    CHANGELOG.md
+
+source-repository head
+  type:     git
+  location: https://github.com/jeremiepas/graphos-types.git
 
 flag dev
-  description: Enable development mode (builds the test-suite)
+  description: Development mode: turn warnings into errors.
   default:     False
+  manual:      True
 
-common graphos-common
+common shared
   default-language:   Haskell2010
   default-extensions: LambdaCase
-                     DeriveGeneric
-                     OverloadedStrings
-                     TypeApplications
+                      DeriveGeneric
+                      OverloadedStrings
+                      TypeApplications
   ghc-options:        -Wall -Wcompat -Wincomplete-uni-patterns
-                    -Wincomplete-record-updates -Wredundant-constraints
+                      -Wincomplete-record-updates -Wredundant-constraints
+  if flag(dev)
+    ghc-options:      -Werror
 
 library
-  import:           graphos-common
+  import:           shared
   hs-source-dirs:   src
-  exposed-modules:  Graphos.Types
-                   Graphos.Types.Node
-                   Graphos.Types.Edge
-                   Graphos.Types.Graph
-                   Graphos.Types.Analysis
-                   Graphos.Types.GraphFile
-                   Graphos.Types.Writer
-                   Graphos.Types.Ingest
-  build-depends:    base >=4.14 && <5
-                  , aeson
-                  , text
-                  , containers
-                  , deepseq
-                  , time
-                  , text-short
+  exposed-modules:
+    Graphos.Graph
+    Graphos.Graph.Analysis
+    Graphos.Graph.Bounded
+    Graphos.Graph.Core
+    Graphos.Graph.Diff
+    Graphos.Graph.DirHash
+    Graphos.Graph.FGL
+    Graphos.Graph.Index
+    Graphos.Graph.Mutation
+    Graphos.Graph.Query
+    Graphos.Types
+    Graphos.Types.Analysis
+    Graphos.Types.Composition
+    Graphos.Types.Edge
+    Graphos.Types.Graph
+    Graphos.Types.GraphFile
+    Graphos.Types.Ingest
+    Graphos.Types.JGF
+    Graphos.Types.Node
+    Graphos.Types.Writer
+  build-depends:
+      base           >= 4.17 && < 5
+    , aeson          >= 2.0 && < 2.3
+    , bytestring     >= 0.11 && < 0.13
+    , containers     >= 0.6 && < 0.8
+    , deepseq        >= 1.4 && < 1.6
+    , fgl            >= 5.8 && < 5.9
+    , text           >= 1.2 && < 2.2
+    , text-short     >= 0.1.6 && < 0.2
+    , time           >= 1.11 && < 1.15
+    , vector         >= 0.12 && < 0.14
 
-test-suite spec
-  import:           graphos-common
-  type:             exitcode-stdio-1.0
-  hs-source-dirs:   tests
-  main-is:          Spec.hs
-  other-modules:    Graphos.TypesSpec, Graphos.Types.IngestSpec
-  build-depends:    base
-                  , hspec
-                  , QuickCheck
-                  , aeson
-                  , containers
-                  , text
-                  , text-short
-                  , graphos-types
+test-suite graphos-types-test
+  import:             shared
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     tests
+  main-is:            Spec.hs
+  other-modules:
+    Graphos.Graph.BoundedSpec
+    Graphos.Graph.CollisionSpec
+    Graphos.Graph.IndexSpec
+    Graphos.Graph.MergeConfluenceSpec
+    Graphos.Graph.MergeIdempotencySpec
+    Graphos.Graph.MutationSpec
+    Graphos.Graph.SCCSpec
+    Graphos.Graph.StructuralSpec
+    Graphos.Graph.UQIOrderSpec
+    Graphos.Graph.UQIProjectionSpec
+    Graphos.Graph.UQISupportSpec
+    Graphos.GraphSpec
+    Graphos.Types.IngestSpec
+    Graphos.TypesSpec
+  build-tool-depends: hspec-discover:hspec-discover >= 2.10 && < 2.12
+  ghc-options:        -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      base           >= 4.17 && < 5
+    , graphos-types  >= 0.2 && < 0.3
+    , aeson          >= 2.0 && < 2.3
+    , bytestring     >= 0.11 && < 0.13
+    , containers     >= 0.6 && < 0.8
+    , deepseq        >= 1.4 && < 1.6
+    , fgl            >= 5.8 && < 5.9
+    , fgl-arbitrary  >= 0.2 && < 0.3
+    , text           >= 1.2 && < 2.2
+    , text-short     >= 0.1.6 && < 0.2
+    , time           >= 1.11 && < 1.15
+    , vector         >= 0.12 && < 0.14
+    , QuickCheck     >= 2.14 && < 2.17
+    , hspec          >= 2.10 && < 2.12

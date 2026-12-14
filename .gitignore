@@ -1,20 +1,14 @@
-# Build artifacts
 dist/
 dist-newstyle/
-*.o
+.devenv/
+.devenv.flake.nix
+.direnv/
+.pre-commit-config.yaml
+cabal.project.local
+cabal.project.local~
+.ghc.environment.*
 *.hi
+*.o
 *.hie
-*.chi
-*.chs.h
 *.dyn_o
 *.dyn_hi
-.ghc.environment.*
-
-# direnv / devenv
-.direnv/
-.devenv/
-
-# Local project output
-graphos-out/
-.tmp/
-tmp/

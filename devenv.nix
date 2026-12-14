@@ -1,23 +1,27 @@
-{ pkgs, lib, config, ... }:
+{ pkgs, ... }:
 
+# Development shell: GHC 9.10 + cabal + HLS + hspec-discover, the same
+# toolchain as the Graphos repository (same nixpkgs pin in devenv.lock).
+let
+  hp = pkgs.haskell.packages.ghc910;
+in
 {
-  # Development shell for the graphos-types library.
-  # Provides GHC + cabal-install so `cabal build --flag dev` and `cabal test`
-  # work. The system ships GHC 9.10.3; pin to a different version here if needed.
+  languages.haskell.enable = true;
+  languages.haskell.package = hp.ghc;
+  languages.haskell.cabal.package = hp.cabal-install;
+  languages.haskell.lsp.package = hp.haskell-language-server;
 
   packages = [
-    pkgs.ghc
-    pkgs.cabal-install
-    pkgs.haskellPackages.hlint
-    pkgs.direnv
-    pkgs.git
+    hp.ghc
+    hp.cabal-install
+    hp.haskell-language-server
+    hp.hspec-discover
+    pkgs.zlib
+    pkgs.pkg-config
   ];
 
-  env = {
-    GRAPHOS_TYPES_ENV = "dev";
-  };
-
-  shell.builtin = [
-    "echo 'graphos-types dev shell ready. Run: cabal build --flag dev && cabal test'"
-  ];
+  enterShell = ''
+    echo "ghc:   $(ghc --numeric-version)"
+    echo "cabal: $(cabal --numeric-version)"
+  '';
 }

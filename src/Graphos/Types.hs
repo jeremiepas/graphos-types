@@ -1,21 +1,108 @@
--- | Core Graphos data types.
---
--- This hub re-exports every extracted type so consumers can depend on a
--- single import. Each submodule mirrors the original Graphos domain module.
+-- | Core graph types shared by Graphos and its satellite libraries
+-- (re-export hub). All types are defined in focused sub-modules; this module
+-- re-exports them for convenience.
 module Graphos.Types
-  ( module Graphos.Types.Node
-  , module Graphos.Types.Edge
-  , module Graphos.Types.Graph
-  , module Graphos.Types.Analysis
-  , module Graphos.Types.GraphFile
-  , module Graphos.Types.Writer
-  , module Graphos.Types.Ingest
+  (     -- * Node types
+    NodeId
+  , Node(..)
+  , FileType(..)
+  , bitNodeLineStart, bitNodeLineEnd, bitNodeSignature
+  , bitNodeCommunityId, bitNodeKind, bitNodeDegree
+  , bitNodeIsBridge, bitNodeExtra, bitNodeSource
+  , computePresentBits
+  , isFieldPresent, setFieldPresent, clearFieldPresent
+
+    -- * Edge types
+  , EdgeId(..)
+  , Edge(..)
+  , Relation(..)
+  , relationToText
+  , textToRelation
+  , Confidence(..)
+  , alsoRelations
+  , edgeCarries
+  , absorbEdge
+
+
+    -- * graph.json contract
+  , graphFileSchemaVersion
+  , graphFileTopLevelKeys
+  , graphFileRequiredKeys
+
+    -- * JGF document contract
+  , module Graphos.Types.JGF
+
+    -- * Extraction types
+  , Extraction(..)
+  , ExtractionError(..)
+  , PendingCall(..)
+  , PendingScope(..)
+  , emptyExtraction
+  , extractionFromLists
+  , extNodes
+  , extEdges
+
+      -- * Graph types
+    , LabeledGraph
+    , NullModel(..)
+
+
+    -- * Community types
+  , CommunityId
+  , CommunityMap
+  , CohesionMap
+
+    -- * Push mode types
+  , PushMode(..)
+
+    -- * Analysis types
+  , Analysis(..)
+  , ClusterQuality(..)
+  , ClusterEvalRow(..)
+  , ClusterEvalReport(..)
+  , BunchRunInfo(..)
+  , HierarchyLevel(..)
+  , CommunityHierarchy(..)
+  , HierarchyRun(..)
+  , BunchSkip(..)
+  , GodNode(..)
+  , SurprisingConnection(..)
+  , SuggestedQuestion(..)
+  , GraphDiff(..)
+  , CommunityAggregate(..)
+
+    -- * Hyperedge types (legacy)
+  , Hyperedge(..)
+
+    -- * Ingest types
+  , IngestResult(..)
+  , IngestEmbedding(..)
+  , emptyIngestEmbedding
+  , IngestIndex(..)
+  , emptyIngestIndex
+  , addToIndex
+  , lookupEmbedding
+  , mergeIndex
+  , lookupIndex
+  , isFileUpToDate
+  , indexSize
+
+    -- * Incremental writer handle
+  , IncrementalWriter(..)
   ) where
 
-import Graphos.Types.Analysis
-import Graphos.Types.Edge
-import Graphos.Types.Graph
-import Graphos.Types.GraphFile
-import Graphos.Types.Ingest
 import Graphos.Types.Node
-import Graphos.Types.Writer
+  ( NodeId, Node(..), FileType(..)
+  , bitNodeLineStart, bitNodeLineEnd, bitNodeSignature
+  , bitNodeCommunityId, bitNodeKind, bitNodeDegree
+  , bitNodeIsBridge, bitNodeExtra, bitNodeSource
+  , computePresentBits
+  , isFieldPresent, setFieldPresent, clearFieldPresent
+  )
+import Graphos.Types.Writer (IncrementalWriter(..))
+import Graphos.Types.Edge (EdgeId(..), Edge(..), Relation(..), relationToText, textToRelation, Confidence(..), alsoRelations, edgeCarries, absorbEdge)
+import Graphos.Types.GraphFile (graphFileSchemaVersion, graphFileTopLevelKeys, graphFileRequiredKeys)
+import Graphos.Types.JGF
+import Graphos.Types.Graph (Extraction(..), ExtractionError(..), PendingCall(..), PendingScope(..), emptyExtraction, extractionFromLists, extNodes, extEdges, LabeledGraph, CommunityId, CommunityMap, CohesionMap, NullModel(..), PushMode(..), GraphDiff(..), Hyperedge(..))
+import Graphos.Types.Analysis (Analysis(..), ClusterQuality(..), ClusterEvalRow(..), ClusterEvalReport(..), BunchSkip(..), BunchRunInfo(..), HierarchyLevel(..), CommunityHierarchy(..), HierarchyRun(..), GodNode(..), SurprisingConnection(..), SuggestedQuestion(..), CommunityAggregate(..))
+import Graphos.Types.Ingest (IngestResult(..), IngestEmbedding(..), emptyIngestEmbedding, IngestIndex(..), emptyIngestIndex, addToIndex, lookupEmbedding, mergeIndex, lookupIndex, indexSize, isFileUpToDate)
