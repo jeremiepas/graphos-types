@@ -27,9 +27,12 @@ spec = do
     it "round-trips through text representation" $ do
       property $ \rel -> textToRelation (relationToText rel) == Just rel
 
-    it "includes spec-required constructors" $ do
-      [Calls, Imports, Extends, Implements, References, Contains, DependsOn, Inferred, Documents]
-        `shouldSatisfy` (not . null)
+    it "maps the spec-required code relations to their canonical text" $ do
+      let required = [Calls, Imports, Extends, Implements, References, Contains, DependsOn, Inferred]
+          texts    = [ "calls", "imports", "extends", "implements"
+                     , "references", "contains", "depends_on", "inferred" ]
+      map relationToText required `shouldBe` texts
+      map textToRelation texts `shouldBe` map Just required
 
     it "includes the spec-artifact relations (graph-json-contract delta)" $ do
       map relationToText [Refines, ConflictsWith, Satisfies, Supersedes, Constrains]
@@ -59,6 +62,13 @@ spec = do
       Map.size (extractionEdges emptyExtraction) `shouldBe` 0
 
   describe "Node JSON" $ do
+    it "requires file_type on parse (regression)" $ do
+      let missingFileType = object
+            [ "id"    .= ("n1" :: T.Text)
+            , "label" .= ("n1" :: T.Text)
+            ]
+      (decode (encode missingFileType) :: Maybe Node) `shouldBe` Nothing
+
     it "ignores legacy keys on parse" $ do
       let legacyJson = object
             [ "id"            .= ("n1" :: T.Text)
@@ -91,5 +101,5 @@ spec = do
           nodeExtra n `shouldBe` Just (object ["x" .= (1 :: Int)])
 
 instance Arbitrary Relation where
-  arbitrary = elements [Calls, Imports, Extends, Implements, References, Contains, DependsOn, Inferred]
+  arbitrary = elements [minBound .. maxBound]
   {-# INLINE arbitrary #-}
