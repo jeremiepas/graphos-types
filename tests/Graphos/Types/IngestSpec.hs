@@ -5,14 +5,8 @@ import Test.Hspec
 import Data.Aeson (decode, encode)
 import qualified Data.Map.Strict as Map
 import qualified Data.Vector.Unboxed as VU
-import Graphos.Types.Config.Ingest (FileEntry(..))
 
 import Graphos.Types.Ingest
-  ( IngestIndex(..)
-  , emptyIngestIndex
-  , mergeIndex
-  , lookupEmbedding
-  )
 
 spec :: Spec
 spec = do

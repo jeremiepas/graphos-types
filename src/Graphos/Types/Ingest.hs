@@ -14,15 +14,20 @@ module Graphos.Types.Ingest
   , addFileEntry
   , isFileUpToDate
 
+    -- * File entry for deduplication index
+  , FileEntry(..)
+
     -- * Legacy embedding types (backward compat)
   , IngestEmbedding(..)
   , emptyIngestEmbedding
   , addToIndex
+  , lookupIndex
   , indexSize
   ) where
 
 import Control.DeepSeq (NFData(..))
-import Data.Aeson (ToJSON(..), FromJSON(..), object, (.=), (.:), (.:?), withObject)
+import Data.Aeson (ToJSON(..), FromJSON(..), object, (.=), (.:), (.:?), withObject, genericToJSON, genericParseJSON, defaultOptions, fieldLabelModifier)
+import Data.Char (toLower)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
@@ -30,9 +35,31 @@ import Data.Time.Clock (UTCTime)
 import qualified Data.Vector.Unboxed as VU
 import GHC.Generics (Generic)
 
-import Graphos.Types.Config.Ingest (FileEntry(..))
 import Graphos.Types.Graph (Extraction)
 import Graphos.Types.Node (NodeId)
+
+-- ───────────────────────────────────────────────
+-- File entry for deduplication index
+-- ───────────────────────────────────────────────
+
+-- | Record of a previously ingested file for SHA256-based deduplication.
+data FileEntry = FileEntry
+  { feHash       :: !Text -- ^ SHA256 of source file content
+  , feIngestedAt :: !Text -- ^ ISO 8601 timestamp
+  } deriving (Eq, Show, Generic)
+
+instance NFData FileEntry
+
+instance ToJSON FileEntry where
+  toJSON = genericToJSON defaultOptions { fieldLabelModifier = lowerFirst . drop 2 }
+
+instance FromJSON FileEntry where
+  parseJSON = genericParseJSON defaultOptions { fieldLabelModifier = lowerFirst . drop 2 }
+
+-- | Lower-case the first character of a JSON field name.
+lowerFirst :: String -> String
+lowerFirst []     = []
+lowerFirst (c:cs) = toLower c : cs
 
 -- ───────────────────────────────────────────────
 -- Spec-Compliant Types (Task 6)
@@ -172,6 +199,19 @@ addToIndex :: IngestEmbedding -> IngestIndex -> IngestIndex
 addToIndex emb idx = idx
   { iiNodes = Map.insert (ieNodeId emb) (ieVector emb) (iiNodes idx)
   }
+
+-- | Look up an embedding by nodeId
+lookupIndex :: NodeId -> IngestIndex -> Maybe IngestEmbedding
+lookupIndex nid idx = do
+  vec <- Map.lookup nid (iiNodes idx)
+  -- Note: This loses timestamp/model info. Consider using IngestResult instead.
+  Just IngestEmbedding
+    { ieNodeId = nid
+    , ieVector = vec
+    , ieSourceHash = ""
+    , ieTimestamp = undefined
+    , ieModel = ""
+    }
 
 -- | Number of entries in the index
 indexSize :: IngestIndex -> Int
